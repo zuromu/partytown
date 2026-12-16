@@ -43,7 +43,9 @@ const receiveMessageFromSandboxToWorker = (ev: MessageEvent<MessageFromSandboxTo
       environments[msgValue].$isInitialized$ = 1;
       environments[msgValue].$isLoading$ = 0;
     } else if (msgType === WorkerMessageType.DocumentVisibilityState) {
-      environments[msgValue].$visibilityState$ = msg[2];
+      const env = environments[msgValue];
+      env.$visibilityState$ = msg[2];
+      env.$visibilitySnapshot$ = msg[3];
     } else if (msgType === WorkerMessageType.LocationUpdate) {
       const $winId$ = msgValue.$winId$;
       const env = environments[$winId$];

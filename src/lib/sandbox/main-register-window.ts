@@ -111,9 +111,24 @@ export const registerWindow = (
         }
       }
     }).observe(doc.documentElement, { childList: true, subtree: true });
-    doc.addEventListener('visibilitychange', () =>
-      worker.postMessage([WorkerMessageType.DocumentVisibilityState, $winId$, doc.visibilityState])
-    );
+    doc.addEventListener('visibilitychange', () => {
+      const visibilityState = doc.visibilityState;
+      // a hidden page can be frozen right after the event, so send the values exit
+      // handlers usually read while the main thread can still answer them
+      worker.postMessage([
+        WorkerMessageType.DocumentVisibilityState,
+        $winId$,
+        visibilityState,
+        visibilityState === 'hidden'
+          ? {
+              cookie: doc.cookie,
+              hasFocus: doc.hasFocus(),
+              referrer: doc.referrer,
+              title: doc.title,
+            }
+          : undefined,
+      ]);
+    });
 
     winCtxs[$winId$] = {
       $winId$,

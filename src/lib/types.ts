@@ -56,7 +56,12 @@ export type MessageFromSandboxToWorker =
   | [type: WorkerMessageType.RefHandlerCallback, callbackData: RefHandlerCallbackData]
   | [type: WorkerMessageType.ForwardMainTrigger, triggerData: ForwardMainTriggerData]
   | [type: WorkerMessageType.LocationUpdate, locationChangeData: LocationUpdateData]
-  | [type: WorkerMessageType.DocumentVisibilityState, winId: WinId, visibilityState: string]
+  | [
+      type: WorkerMessageType.DocumentVisibilityState,
+      winId: WinId,
+      visibilityState: string,
+      visibilitySnapshot?: VisibilitySnapshot,
+    ]
   | [
       type: WorkerMessageType.CustomElementCallback,
       winId: WinId,
@@ -184,6 +189,18 @@ export interface InitializeEnvironmentData {
   $visibilityState$?: string;
 }
 
+/**
+ * Page values read by scripts that send their queue when the page turns hidden.
+ * Sent along with `visibilitychange` so the worker can answer those reads while
+ * a hidden page is frozen, when the main thread can no longer respond.
+ */
+export interface VisibilitySnapshot {
+  cookie: string;
+  hasFocus: boolean;
+  referrer: string;
+  title: string;
+}
+
 export interface WebWorkerEnvironment {
   $winId$: WinId;
   $parentWinId$: WinId;
@@ -194,6 +211,7 @@ export interface WebWorkerEnvironment {
   $body$: HTMLElement;
   $location$: Location;
   $visibilityState$?: string;
+  $visibilitySnapshot$?: VisibilitySnapshot;
   $createNode$: (
     nodeName: string,
     instanceId: InstanceId,

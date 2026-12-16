@@ -15,7 +15,11 @@ import {
 import { createEnvironment } from './worker-environment';
 import { debug, definePrototypePropertyDescriptor, randomId, SCRIPT_TYPE } from '../utils';
 import { ABOUT_BLANK, elementStructurePropNames, IS_TAG_REG, WinIdKey } from './worker-constants';
-import { getInstanceStateValue } from './worker-state';
+import {
+  getInstanceStateValue,
+  hasInstanceStateValue,
+  setInstanceStateValue,
+} from './worker-state';
 import { getPartytownScript, resolveUrl } from './worker-exec';
 import { isScriptJsType } from './worker-script';
 import { warnCrossOrigin } from '../log';
@@ -35,7 +39,9 @@ export const patchDocument = (
     cookie: {
       get() {
         if (env.$isSameOrigin$) {
-          return getter(this, ['cookie']);
+          return env.$visibilitySnapshot$
+            ? env.$visibilitySnapshot$.cookie
+            : getter(this, ['cookie']);
         } else {
           warnCrossOrigin('get', 'cookie', env);
           return '';
@@ -47,6 +53,14 @@ export const patchDocument = (
         } else if (debug) {
           warnCrossOrigin('set', 'cookie', env);
         }
+      },
+    },
+
+    hasFocus: {
+      value() {
+        return env.$visibilitySnapshot$
+          ? env.$visibilitySnapshot$.hasFocus
+          : callMethod(this, ['hasFocus'], []);
       },
     },
 
@@ -272,6 +286,27 @@ export const patchDocument = (
       value: 'complete',
     },
 
+    referrer: {
+      get() {
+        if (env.$visibilitySnapshot$) {
+          return env.$visibilitySnapshot$.referrer;
+        }
+        if (!hasInstanceStateValue(this, 'referrer')) {
+          setInstanceStateValue(this, 'referrer', getter(this, ['referrer']));
+        }
+        return getInstanceStateValue(this, 'referrer');
+      },
+    },
+
+    title: {
+      get() {
+        return env.$visibilitySnapshot$ ? env.$visibilitySnapshot$.title : getter(this, ['title']);
+      },
+      set(value: string) {
+        setter(this, ['title'], value);
+      },
+    },
+
     visibilityState: {
       get: () => env.$visibilityState$ || 'visible',
     },
@@ -279,7 +314,7 @@ export const patchDocument = (
 
   definePrototypePropertyDescriptor(WorkerDocument, DocumentDescriptorMap);
 
-  cachedProps(WorkerDocument, 'compatMode,referrer,forms');
+  cachedProps(WorkerDocument, 'compatMode,forms');
 };
 
 export const patchDocumentElementChild = (

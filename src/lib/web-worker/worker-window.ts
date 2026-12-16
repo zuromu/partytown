@@ -80,6 +80,7 @@ export const createWindow = (
   $winId$: WinId,
   $parentWinId$: WinId,
   url: string,
+  baseURI?: string,
   $visibilityState$?: string,
   isIframeWindow?: boolean,
   isDocumentImplementation?: boolean
@@ -131,6 +132,7 @@ export const createWindow = (
   );
 
   const $location$ = new WorkerLocation(url);
+  const $baseURI$ = baseURI || url;
   const $isSameOrigin$ =
     $location$.origin === webWorkerCtx.$origin$ || $location$.origin === ABOUT_BLANK;
 
@@ -413,6 +415,7 @@ export const createWindow = (
           $head$: $createNode$(NodeName.Head, $winId$ + '.' + WinDocId.head) as any,
           $body$: $createNode$(NodeName.Body, $winId$ + '.' + WinDocId.body) as any,
           $location$,
+          $baseURI$,
           $visibilityState$,
           $isSameOrigin$,
           $isTopWindow$,

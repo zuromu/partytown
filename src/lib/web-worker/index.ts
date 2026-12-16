@@ -49,6 +49,9 @@ const receiveMessageFromSandboxToWorker = (ev: MessageEvent<MessageFromSandboxTo
       const env = environments[$winId$];
 
       env.$location$.href = msgValue.url;
+      if (msgValue.baseURI) {
+        env.$baseURI$ = msgValue.baseURI;
+      }
 
       forwardLocationChange(msgValue.$winId$, env, msgValue);
     } else if (msgType === WorkerMessageType.CustomElementCallback) {

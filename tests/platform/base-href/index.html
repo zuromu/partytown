@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Partytown Test Page" />
+    <title>Base Href</title>
+    <base href="/" />
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif,
+          Apple Color Emoji, Segoe UI Emoji;
+        font-size: 12px;
+      }
+      h1 {
+        margin: 0 0 15px 0;
+      }
+      ul {
+        list-style-type: none;
+        margin: 0;
+        padding: 0;
+      }
+      li {
+        display: flex;
+        margin: 15px 0;
+      }
+      li strong,
+      li code,
+      li button {
+        white-space: nowrap;
+        flex: 1;
+        margin: 0 5px;
+      }
+    </style>
+    <script>
+      partytown = {
+        logCalls: true,
+        logGetters: true,
+        logSetters: true,
+        logStackTraces: false,
+        logScriptExecution: true,
+      };
+    </script>
+    <script src="/~partytown/debug/partytown.js"></script>
+  </head>
+  <body>
+    <h1>Base Href</h1>
+    <ul>
+      <li>
+        <strong>worker location.href is the document URL, not baseURI</strong>
+        <code id="testLocationHref"></code>
+        <script type="text/partytown">
+          (function () {
+            const elm = document.getElementById('testLocationHref');
+            elm.className = 'testLocationHref';
+            elm.textContent = window.location.href;
+          })();
+        </script>
+      </li>
+
+      <li>
+        <strong>relative anchor still resolves against baseURI</strong>
+        <code id="testAnchorPath"></code>
+        <script type="text/partytown">
+          (function () {
+            const a = document.createElement('a');
+            a.href = './some/other/path';
+            const elm = document.getElementById('testAnchorPath');
+            elm.className = 'testAnchorPath';
+            elm.textContent = a.pathname;
+          })();
+        </script>
+      </li>
+
+      <li>
+        <strong>pushState updates the worker location</strong>
+        <button id="buttonPushState">pushState</button>
+        <code id="testPushStateHref"></code>
+        <script type="text/partytown">
+          (function () {
+            const buttonPushState = document.getElementById('buttonPushState');
+            buttonPushState.addEventListener('click', () => {
+              history.pushState({}, '', '/tests/platform/base-href/pushed');
+              setTimeout(() => {
+                const elm = document.getElementById('testPushStateHref');
+                elm.className = 'testPushStateHref';
+                elm.textContent = window.location.href;
+              }, 30);
+            });
+          })();
+        </script>
+      </li>
+    </ul>
+  </body>
+</html>

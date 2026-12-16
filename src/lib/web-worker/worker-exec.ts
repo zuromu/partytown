@@ -300,11 +300,13 @@ export const insertIframe = (winId: WinId, iframe: WorkerInstance) => {
   callback();
 };
 
-const resolveBaseLocation = (env: WebWorkerEnvironment, baseLocation?: Location) => {
-  baseLocation = env.$location$;
+const resolveBaseLocation = (env: WebWorkerEnvironment, baseLocation?: Location): Location => {
+  // relative urls resolve against document.baseURI, which is the document url
+  // unless a <base> element says otherwise
+  baseLocation = (env.$baseURI$ ? new URL(env.$baseURI$) : env.$location$) as unknown as Location;
   while (!baseLocation.host) {
     env = environments[env.$parentWinId$];
-    baseLocation = env.$location$;
+    baseLocation = (env.$baseURI$ ? new URL(env.$baseURI$) : env.$location$) as unknown as Location;
     if (env.$winId$ === env.$parentWinId$) {
       break;
     }

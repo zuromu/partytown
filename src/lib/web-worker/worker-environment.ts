@@ -5,7 +5,7 @@ import { type InitializeEnvironmentData, WorkerMessageType } from '../types';
 import { logWorker, normalizedWinId } from '../log';
 
 export const createEnvironment = (
-  { $winId$, $parentWinId$, $url$, $visibilityState$ }: InitializeEnvironmentData,
+  { $winId$, $parentWinId$, $url$, $baseURI$, $visibilityState$ }: InitializeEnvironmentData,
   isIframeWindow?: boolean,
   isDocumentImplementation?: boolean
 ) => {
@@ -16,6 +16,7 @@ export const createEnvironment = (
       $winId$,
       $parentWinId$,
       $url$,
+      $baseURI$,
       $visibilityState$,
       isIframeWindow,
       isDocumentImplementation

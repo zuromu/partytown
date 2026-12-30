@@ -110,8 +110,9 @@ export const createWindow = (
       this[ApplyPathKey] = applyPath || [];
       this[InstanceDataKey] = instanceData || cstrNodeName;
       this[NamespaceKey] = namespace || cstrNamespace;
-      this[InstanceStateKey] = (cstrPrevInstance && cstrPrevInstance[InstanceStateKey]) || {};
-      cstrInstanceId = cstrNodeName = cstrNamespace = undefined;
+      // a clone starts with a copy of what only the worker knows, e.g. the src of a script
+      this[InstanceStateKey] = { ...(cstrPrevInstance && cstrPrevInstance[InstanceStateKey]) };
+      cstrInstanceId = cstrNodeName = cstrNamespace = cstrPrevInstance = undefined;
     }
   };
 

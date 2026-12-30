@@ -122,7 +122,7 @@ const handleAccessRequest = async (
               undefined,
               undefined,
               undefined,
-              task.$instanceId$
+              applyPath[0] === 'cloneNode' ? task.$instanceId$ : undefined
             );
           }
         } else {

@@ -94,4 +94,10 @@ test('element', async ({ page }) => {
 
   const testElementId = page.locator('#testElementId');
   await expect(testElementId).toHaveText('attrId true');
+
+  const testElementOwnState = page.locator('#testElementOwnState');
+  await expect(testElementOwnState).toHaveText('first second outer second a b');
+
+  const testCloneOwnState = page.locator('#testCloneOwnState');
+  await expect(testCloneOwnState).toHaveText('original clone original');
 });

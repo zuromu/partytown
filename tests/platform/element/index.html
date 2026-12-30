@@ -463,6 +463,44 @@
         </script>
       </li>
 
+      <li>
+        <strong>element reached through another element</strong>
+        <code id="testElementOwnState"></code>
+        <script type="text/partytown">
+          (function () {
+            const elm = document.getElementById('testElementOwnState');
+            const outer = document.createElement('div');
+            outer.id = 'outer';
+            document.body.appendChild(outer);
+            outer.innerHTML = '<i id="first"></i><i id="second"></i>';
+
+            const first = outer.querySelector('#first');
+            const second = outer.querySelector('#second');
+            const ids = [first.id, second.id];
+            first.id = 'changed';
+            first.classList.add('a');
+            second.classList.add('b');
+            elm.textContent = [...ids, outer.id, second.id, first.className, second.className].join(' ');
+          })();
+        </script>
+      </li>
+
+      <li>
+        <strong>cloned element</strong>
+        <code id="testCloneOwnState"></code>
+        <script type="text/partytown">
+          (function () {
+            const elm = document.getElementById('testCloneOwnState');
+            const original = document.createElement('div');
+            original.id = 'original';
+            const clone = original.cloneNode();
+            const id = clone.id;
+            clone.id = 'clone';
+            elm.textContent = [id, clone.id, original.id].join(' ');
+          })();
+        </script>
+      </li>
+
       <script type="text/partytown">
         (function () {
           document.body.classList.add('completed');

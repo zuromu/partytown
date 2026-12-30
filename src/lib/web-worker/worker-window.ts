@@ -25,6 +25,7 @@ import {
   NamespaceKey,
   postMessages,
   webWorkerCtx,
+  webWorkerInstances,
   WinIdKey,
 } from './worker-constants';
 import { createCustomElementRegistry } from './worker-custom-elements';
@@ -422,6 +423,11 @@ export const createWindow = (
           $isTopWindow$,
           $createNode$,
         });
+
+        // so a reference to one of these coming from the main thread is the same object
+        [env.$document$, env.$documentElement$, env.$head$, env.$body$].map((node: any) =>
+          webWorkerInstances.set(node[InstanceIdKey], node)
+        );
 
         // requestAnimationFrame() is provided by Chrome in a web worker, but not Safari
         win.requestAnimationFrame = (cb: (ts: number) => void) =>
